@@ -102,6 +102,95 @@
       ["path", { d: "M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" }],
       ["path", { d: "M16 9h2a2.5 2.5 0 0 1 0 5h-2" }],
       ["path", { d: "M7 4v2M11 4v2" }]
+    ] },
+    { id: "terminal", label: "Terminal", shapes: [
+      ["rect", { x: "3", y: "4", width: "18", height: "16", rx: "2" }],
+      ["path", { d: "m7 10 3 2.5L7 15" }],
+      ["path", { d: "M12 15h5" }]
+    ] },
+    { id: "bookmark", label: "Bookmarks", shapes: [
+      ["path", { d: "M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v17l-6-4-6 4z" }]
+    ] },
+    { id: "mail", label: "Mail", shapes: [
+      ["rect", { x: "3", y: "5", width: "18", height: "14", rx: "2" }],
+      ["path", { d: "m3 7 9 6 9-6" }]
+    ] },
+    { id: "cloud", label: "Cloud", shapes: [
+      ["path", { d: "M17.5 19H7a4.5 4.5 0 0 1-.5-8.97A5.5 5.5 0 0 1 17 9a4 4 0 0 1 .5 10z" }]
+    ] },
+    { id: "database", label: "Database", shapes: [
+      ["ellipse", { cx: "12", cy: "6", rx: "8", ry: "3" }],
+      ["path", { d: "M4 6v12c0 1.66 3.58 3 8 3s8-1.34 8-3V6" }],
+      ["path", { d: "M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" }]
+    ] },
+    { id: "cpu", label: "Tech", shapes: [
+      ["rect", { x: "6", y: "6", width: "12", height: "12", rx: "2" }],
+      ["rect", { x: "9", y: "9", width: "6", height: "6" }],
+      ["path", { d: "M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" }]
+    ] },
+    { id: "palette", label: "Design", shapes: [
+      ["path", { d: "M12 3a9 9 0 1 0 0 18 1.8 1.8 0 0 0 1.8-1.8c0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2a1.8 1.8 0 0 1 1.8-1.8H17a4 4 0 0 0 4-4 9 9 0 0 0-9-8z" }],
+      ["circle", { cx: "7.5", cy: "11", r: "1", fill: "currentColor" }],
+      ["circle", { cx: "10.5", cy: "7.5", r: "1", fill: "currentColor" }],
+      ["circle", { cx: "15", cy: "8.5", r: "1", fill: "currentColor" }]
+    ] },
+    { id: "camera", label: "Photos", shapes: [
+      ["path", { d: "M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z" }],
+      ["circle", { cx: "12", cy: "14", r: "3.5" }]
+    ] },
+    { id: "headphones", label: "Audio", shapes: [
+      ["path", { d: "M4 14v-2a8 8 0 1 1 16 0v2" }],
+      ["rect", { x: "3", y: "14", width: "4", height: "6", rx: "1.5" }],
+      ["rect", { x: "17", y: "14", width: "4", height: "6", rx: "1.5" }]
+    ] },
+    { id: "tv", label: "Streaming", shapes: [
+      ["rect", { x: "2", y: "6", width: "20", height: "13", rx: "2" }],
+      ["path", { d: "m16 2-4 4-4-4" }]
+    ] },
+    { id: "dollar", label: "Finance", shapes: [
+      ["path", { d: "M12 2v20" }],
+      ["path", { d: "M16.5 6.5A4 4 0 0 0 12 4.5c-2.5 0-4 1.3-4 3.2 0 4.2 8.5 2.5 8.5 7 0 2-1.8 3.8-4.5 3.8a4.3 4.3 0 0 1-4.5-2.3" }]
+    ] },
+    { id: "map", label: "Travel", shapes: [
+      ["path", { d: "M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z" }],
+      ["circle", { cx: "12", cy: "11", r: "2" }]
+    ] },
+    { id: "users", label: "Social", shapes: [
+      ["circle", { cx: "9", cy: "8", r: "3.5" }],
+      ["path", { d: "M3 19a6 6 0 0 1 12 0" }],
+      ["circle", { cx: "17", cy: "9", r: "2.5" }],
+      ["path", { d: "M17 14a4.5 4.5 0 0 1 4 4.5" }]
+    ] },
+    { id: "wrench", label: "Tools", shapes: [
+      ["path", { d: "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" }]
+    ] },
+    { id: "tree", label: "Tree", shapes: [
+      ["path", { d: "M12 3 6.5 11h3.5L5.5 17h13L14 11h3.5z" }],
+      ["path", { d: "M12 17v4" }]
+    ] },
+    { id: "leaf", label: "Nature", shapes: [
+      ["path", { d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.4 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z" }],
+      ["path", { d: "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" }]
+    ] },
+    { id: "sun", label: "Sun", shapes: [
+      ["circle", { cx: "12", cy: "12", r: "4" }],
+      ["path", { d: "M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" }]
+    ] },
+    { id: "moon", label: "Moon", shapes: [
+      ["path", { d: "M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" }]
+    ] },
+    { id: "mountain", label: "Mountain", shapes: [
+      ["path", { d: "m8 3 4 8 5-5 5 14H2z" }]
+    ] },
+    { id: "droplet", label: "Water", shapes: [
+      ["path", { d: "M12 2.5C12 2.5 5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z" }]
+    ] },
+    { id: "flower", label: "Flower", shapes: [
+      ["circle", { cx: "12", cy: "12", r: "2.5" }],
+      ["path", { d: "M12 3a2.5 2.5 0 0 1 2.5 2.5c0 1.4-2.5 4-2.5 4s-2.5-2.6-2.5-4A2.5 2.5 0 0 1 12 3z" }],
+      ["path", { d: "M12 21a2.5 2.5 0 0 1-2.5-2.5c0-1.4 2.5-4 2.5-4s2.5 2.6 2.5 4A2.5 2.5 0 0 1 12 21z" }],
+      ["path", { d: "M3 12a2.5 2.5 0 0 1 2.5-2.5c1.4 0 4 2.5 4 2.5s-2.6 2.5-4 2.5A2.5 2.5 0 0 1 3 12z" }],
+      ["path", { d: "M21 12a2.5 2.5 0 0 1-2.5 2.5c-1.4 0-4-2.5-4-2.5s2.6-2.5 4-2.5A2.5 2.5 0 0 1 21 12z" }]
     ] }
   ];
 
