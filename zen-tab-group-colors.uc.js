@@ -455,11 +455,13 @@
           node.querySelectorAll?.("zen-folder").forEach((folder) => folders.push(folder));
           for (const folder of folders) {
             needsApply = true;
-            if (recentlyPrompted.has(folder) || readMap()[folder.id]) continue;
+            if (recentlyPrompted.has(folder) || folder.hasAttribute("ztgc-skip-prompt") || readMap()[folder.id]) continue;
             recentlyPrompted.add(folder);
             folderId(folder);
             window.setTimeout(() => {
-              if (folder.isConnected) openPicker(folder, folder);
+              if (folder.isConnected && !folder.hasAttribute("ztgc-skip-prompt") && !readMap()[folder.id]) {
+                openPicker(folder, folder);
+              }
             }, 450);
           }
         }
@@ -473,6 +475,17 @@
     applySaved();
     watchNewFolders();
     window.addEventListener("SSWindowStateReady", () => applySaved());
+
+    // Live-sync when another mod (e.g. Zen AI Commander) updates folder colors/icons.
+    const prefObserver = {
+      observe() {
+        applySaved();
+      }
+    };
+    Services.prefs.addObserver(PREF, prefObserver);
+    window.addEventListener("unload", () => {
+      try { Services.prefs.removeObserver(PREF, prefObserver); } catch {}
+    }, { once: true });
   }
 
   if (document.readyState === "complete") init();
