@@ -320,7 +320,7 @@
   }
 
   &:is(:not([collapsed]), [has-active]) > .tab-group-label-container {
-    border-radius: 9px 9px 2px 2px !important;
+    border-radius: 9px 9px 0 0 !important;
   }
 
   &:not([collapsed]) > .tab-group-label-container::after {
@@ -328,35 +328,38 @@
     rotate: 225deg;
   }
 
-  /* Remove the horizontal gap between the left color bar and the tabs inside. */
+  /* Wrap expanded tabs in a clean, full-outline card flush with the colored header. */
   & > .tab-group-container {
-    margin-inline-start: 0 !important;
-    padding-inline-start: 0 !important;
+    box-sizing: border-box !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
     margin-block-start: 0 !important;
     padding-block: 0 !important;
   }
 
   &:is(:not([collapsed]), [has-active]) > .tab-group-container {
-    border-inline-start: 2px solid var(--ztgc-folder-color) !important;
-    margin-inline-start: 0 !important;
-    padding-inline-start: 0 !important;
+    border: 1.5px solid color-mix(in srgb, var(--ztgc-folder-color) 65%, transparent) !important;
+    border-block-start: none !important;
+    border-radius: 0 0 9px 9px !important;
+    background-color: color-mix(in srgb, var(--ztgc-folder-color) 5%, transparent) !important;
+    overflow: hidden !important;
   }
 
   & > .tab-group-container > .tabbrowser-tab {
-    margin-inline-start: 0 !important;
+    margin-inline: 0 !important;
     padding-inline: 0 !important;
   }
 
   & > .tab-group-container > .tabbrowser-tab > .tab-stack {
-    margin-inline-start: 0 !important;
-    padding-inline-start: 0 !important;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
   }
 
   & > .tab-group-container > .tabbrowser-tab > .tab-stack > .tab-background {
     margin: 0 !important;
     margin-inline: 0 !important;
     min-height: calc(var(--tab-min-height) + 2 * var(--tab-margin-block)) !important;
-    border-radius: 0 6px 6px 0 !important;
+    border-radius: 0 !important;
   }
 
   & > .tab-group-container > .tabbrowser-tab:hover > .tab-stack > .tab-background {
