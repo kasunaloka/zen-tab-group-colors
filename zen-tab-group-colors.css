@@ -320,7 +320,7 @@
   }
 
   &:is(:not([collapsed]), [has-active]) > .tab-group-label-container {
-    border-radius: 9px 9px 9px 2px !important;
+    border-radius: 9px 9px 2px 2px !important;
   }
 
   &:not([collapsed]) > .tab-group-label-container::after {
