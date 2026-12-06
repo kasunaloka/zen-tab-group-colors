@@ -4,11 +4,13 @@ A local Sine/Cosine JavaScript mod prototype for Zen Browser.
 
 ## Features
 
-- Opens a color picker shortly after a new `zen-folder` appears in the sidebar.
-- Offers preset swatches and a custom HTML color picker / HEX field.
-- Saves one color per folder ID in a Firefox preference.
-- Adds **Choose Group Color…** to the folder context menu for later edits.
-- Reset removes the custom color for that folder.
+- Opens a color & icon picker shortly after a new `zen-folder` appears in the sidebar.
+- Offers 18 preset color swatches, a custom HTML color picker / HEX field, and automatic text contrast for dark or light colors.
+- Offers 20 built-in crisp vector icons plus custom emoji support for each folder header.
+- Compact expanded folder layout with zero horizontal gap between the left color bar and nested tabs.
+- Saves color and icon per folder ID in a Firefox preference (backwards-compatible with older color-only entries).
+- Adds **Customize Group Color & Icon…** to the folder context menu for later edits.
+- Reset removes the custom color and icon for that folder.
 
 ## Important behavior note
 

@@ -1,7 +1,7 @@
 {
   "id": "zen-tab-group-colors",
   "name": "Zen Tab Group Colors",
-  "description": "Choose a custom color for each Zen sidebar folder. Opens a color picker when a new folder is created and lets you change it later from the folder context menu.",
+  "description": "Choose a custom color and icon for each Zen sidebar folder. Opens a picker when a new folder is created and lets you customize it later from the folder context menu.",
   "scripts": {
     "zen-tab-group-colors.uc.js": {
       "include": ["chrome://browser/content/browser.xhtml"]
@@ -12,7 +12,7 @@
   },
   "readme": "README.md",
   "author": "Local custom mod",
-  "version": "0.1.4",
-  "tags": ["Zen Browser", "Folders", "Tab Groups", "Colors", "Customization"],
+  "version": "0.2.0",
+  "tags": ["Zen Browser", "Folders", "Tab Groups", "Colors", "Icons", "Customization"],
   "fork": ["zen"]
 }

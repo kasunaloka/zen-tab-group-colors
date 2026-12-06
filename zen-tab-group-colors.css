@@ -1,54 +1,269 @@
-/* Zen Tab Group Colors — picker UI */
+/* Zen Tab Group Colors — picker UI & compact colored folders */
 #ztgc-picker-panel {
-  --ztgc-surface: light-dark(#ffffff, #24252b);
-  --ztgc-text: light-dark(#202127, #f2f2f5);
-  --ztgc-muted: light-dark(#737782, #a7a9b2);
-  --ztgc-border: light-dark(#e4e5eb, #41434c);
+  --ztgc-surface: light-dark(#ffffff, #202127);
+  --ztgc-surface-alt: light-dark(#f4f5f8, #2b2d35);
+  --ztgc-text: light-dark(#1b1c22, #f2f3f7);
+  --ztgc-muted: light-dark(#6c707d, #9ea1ad);
+  --ztgc-border: light-dark(#e2e4ec, #3c3f4a);
+  --ztgc-accent: #8b7cff;
   color: var(--ztgc-text);
 }
 
 .ztgc-wrap {
   box-sizing: border-box;
-  width: 286px;
-  padding: 15px;
-  border-radius: 13px;
+  width: 304px;
+  padding: 14px;
+  border-radius: 14px;
   background: var(--ztgc-surface);
   color: var(--ztgc-text);
-  font: 13px system-ui, sans-serif;
+  font: 13px system-ui, -apple-system, sans-serif;
 }
-.ztgc-heading { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
-.ztgc-subtitle { color: var(--ztgc-muted); font-size: 11px; margin-bottom: 13px; }
-.ztgc-palette { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
-.ztgc-swatch {
-  width: 35px; height: 35px; border: 2px solid transparent; border-radius: 50%;
-  cursor: pointer; box-shadow: inset 0 0 0 1px #00000012; transition: transform .15s ease, border-color .15s ease;
-}
-.ztgc-swatch:hover { transform: scale(1.1); }
-.ztgc-swatch.selected { border-color: var(--ztgc-text); box-shadow: 0 0 0 2px var(--ztgc-surface), 0 0 0 3px var(--ztgc-text); }
-.ztgc-custom-row { display: flex; align-items: center; gap: 9px; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--ztgc-border); }
-.ztgc-color-input { width: 34px; height: 34px; padding: 0; border: 0; background: transparent; cursor: pointer; }
-.ztgc-hex-input { width: 88px; padding: 7px 8px; border: 1px solid var(--ztgc-border); border-radius: 7px; background: transparent; color: var(--ztgc-text); font: 12px ui-monospace, monospace; }
-.ztgc-preview { width: 18px; height: 18px; border-radius: 50%; border: 1px solid #0002; }
-.ztgc-actions { display: flex; gap: 7px; margin-top: 15px; }
-.ztgc-button { flex: 1; min-width: 0; padding: 8px 7px; border: 1px solid var(--ztgc-border); border-radius: 7px; background: transparent; color: var(--ztgc-text); font-size: 11px; cursor: pointer; }
-.ztgc-button.primary { border-color: #8b7cff; background: #8b7cff; color: white; font-weight: 650; }
-.ztgc-button:hover { filter: brightness(1.08); }
 
-/* Compact colored headers in the expanded sidebar. */
+.ztgc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ztgc-heading {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.ztgc-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 140px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ztgc-live-pill-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.ztgc-live-pill-icon svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.ztgc-live-pill-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ztgc-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ztgc-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 10px 0 7px;
+}
+
+.ztgc-palette {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.ztgc-swatch {
+  width: 32px;
+  height: 32px;
+  justify-self: center;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #00000018;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ztgc-swatch:hover {
+  transform: scale(1.12);
+}
+
+.ztgc-swatch.selected {
+  border-color: var(--ztgc-text);
+  box-shadow: 0 0 0 2px var(--ztgc-surface), 0 0 0 3.5px var(--ztgc-text);
+}
+
+.ztgc-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ztgc-color-input {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ztgc-hex-input,
+.ztgc-emoji-input {
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--ztgc-border);
+  border-radius: 7px;
+  background: var(--ztgc-surface-alt);
+  color: var(--ztgc-text);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.14s ease;
+}
+
+.ztgc-hex-input {
+  width: 88px;
+  font-family: ui-monospace, monospace;
+}
+
+.ztgc-emoji-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ztgc-hex-input:focus,
+.ztgc-emoji-input:focus {
+  border-color: var(--ztgc-accent);
+}
+
+.ztgc-preview {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #0002;
+  flex-shrink: 0;
+}
+
+.ztgc-divider {
+  height: 1px;
+  background: var(--ztgc-border);
+  margin: 12px 0 2px;
+}
+
+.ztgc-icons {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.ztgc-icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--ztgc-surface-alt);
+  color: var(--ztgc-text);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.ztgc-icon-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.ztgc-icon-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--ztgc-border);
+}
+
+.ztgc-icon-btn.selected {
+  border-color: var(--ztgc-accent);
+  background: color-mix(in srgb, var(--ztgc-accent) 18%, var(--ztgc-surface-alt));
+  color: var(--ztgc-text);
+}
+
+.ztgc-icon-none {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ztgc-muted);
+}
+
+.ztgc-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.ztgc-button {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ztgc-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ztgc-text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: filter 0.14s ease, background-color 0.14s ease;
+}
+
+.ztgc-button.primary {
+  border-color: var(--ztgc-accent);
+  background: var(--ztgc-accent);
+  color: #ffffff;
+  font-weight: 650;
+}
+
+.ztgc-button:hover {
+  filter: brightness(1.08);
+}
+
+/* Compact colored headers & tight group layout in the expanded sidebar. */
 :root[zen-sidebar-expanded="true"] zen-folder[ztgc-colored="true"] {
+  --zen-folder-indent: 0px !important;
   margin-block: 4px !important;
 
   & > .tab-group-label-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    position: relative !important;
     box-sizing: border-box;
-    height: 26px !important;
-    min-height: 26px !important;
-    padding-inline: 8px 24px !important;
+    height: 27px !important;
+    min-height: 27px !important;
+    margin-block-end: 0 !important;
+    padding-inline: 8px 26px !important;
     border-radius: 9px !important;
     background-color: var(--ztgc-folder-color) !important;
-    color: #171717 !important;
+    color: var(--ztgc-folder-fg, #171717) !important;
+    transition: background-color 0.15s ease, border-radius 0.15s ease !important;
 
     &:hover {
-      background-color: color-mix(in srgb, var(--ztgc-folder-color), black 6%) !important;
+      background-color: color-mix(in srgb, var(--ztgc-folder-color), black 7%) !important;
     }
 
     &::before {
@@ -59,11 +274,32 @@
       display: none !important;
     }
 
+    & > .ztgc-folder-icon {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: 14px !important;
+      height: 14px !important;
+      flex-shrink: 0 !important;
+      color: inherit !important;
+      font-size: 13px !important;
+      line-height: 1 !important;
+      pointer-events: none !important;
+    }
+
+    & > .ztgc-folder-icon svg {
+      width: 14px !important;
+      height: 14px !important;
+      display: block !important;
+    }
+
     & > :is(.tab-group-label, #tab-label-input) {
       padding: 0 !important;
+      margin: 0 !important;
       color: inherit !important;
-      font-size: 14px !important;
-      font-weight: 400 !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      letter-spacing: -0.01em !important;
     }
 
     &::after {
@@ -71,7 +307,7 @@
       display: block !important;
       position: absolute;
       inset-block-start: 50%;
-      inset-inline-end: 12px;
+      inset-inline-end: 11px;
       width: 5px;
       height: 5px;
       border: solid currentColor;
@@ -79,7 +315,12 @@
       translate: 0 -70%;
       rotate: 45deg;
       pointer-events: none;
+      transition: rotate 0.18s ease, translate 0.18s ease;
     }
+  }
+
+  &:is(:not([collapsed]), [has-active]) > .tab-group-label-container {
+    border-radius: 9px 9px 9px 2px !important;
   }
 
   &:not([collapsed]) > .tab-group-label-container::after {
@@ -87,13 +328,64 @@
     rotate: 225deg;
   }
 
+  /* Remove the horizontal gap between the left color bar and the tabs inside. */
+  & > .tab-group-container {
+    margin-inline-start: 0 !important;
+    padding-inline-start: 0 !important;
+    margin-block-start: 0 !important;
+    padding-block: 0 !important;
+  }
+
   &:is(:not([collapsed]), [has-active]) > .tab-group-container {
-    border-inline-start: 2px solid var(--ztgc-folder-color);
+    border-inline-start: 2px solid var(--ztgc-folder-color) !important;
+    margin-inline-start: 0 !important;
+    padding-inline-start: 0 !important;
+  }
+
+  & > .tab-group-container > .tabbrowser-tab {
+    margin-inline-start: 0 !important;
+    padding-inline: 0 !important;
+  }
+
+  & > .tab-group-container > .tabbrowser-tab > .tab-stack {
+    margin-inline-start: 0 !important;
+    padding-inline-start: 0 !important;
   }
 
   & > .tab-group-container > .tabbrowser-tab > .tab-stack > .tab-background {
     margin: 0 !important;
+    margin-inline: 0 !important;
     min-height: calc(var(--tab-min-height) + 2 * var(--tab-margin-block)) !important;
-    border-radius: 4px !important;
+    border-radius: 0 6px 6px 0 !important;
+  }
+
+  & > .tab-group-container > .tabbrowser-tab:hover > .tab-stack > .tab-background {
+    background-color: color-mix(in srgb, var(--ztgc-folder-color) 12%, var(--tab-hover-background-color, rgba(255, 255, 255, 0.08))) !important;
+  }
+}
+
+/* Keep custom icon visible cleanly even when only an icon is set (without a custom color). */
+:root[zen-sidebar-expanded="true"] zen-folder[ztgc-has-icon="true"]:not([ztgc-colored="true"]) {
+  & > .tab-group-label-container > .tab-group-folder-icon {
+    display: none !important;
+  }
+
+  & > .tab-group-label-container > .ztgc-folder-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 14px !important;
+    height: 14px !important;
+    margin-inline-end: 6px !important;
+    flex-shrink: 0 !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    pointer-events: none !important;
+  }
+
+  & > .tab-group-label-container > .ztgc-folder-icon svg {
+    width: 14px !important;
+    height: 14px !important;
+    display: block !important;
   }
 }
