@@ -15,9 +15,9 @@
   const HTML_NS = "http://www.w3.org/1999/xhtml";
 
   const PRESETS = [
-    "#00149E", "#0A8738", "#940000", "#F4B400", "#E2E4E8", "#374151",
-    "#1D4ED8", "#0F766E", "#5B21B6", "#9D174D", "#C2410C", "#4338CA",
-    "#0284C7", "#16A34A", "#DC2626", "#9333EA", "#EA580C", "#4ECDC4"
+    "#162447", "#0B5330", "#6E1423", "#7C5812", "#2B303B", "#1E3A5F",
+    "#3B1E6D", "#6B1D4A", "#0F4C5C", "#7C2D12", "#283593", "#14532D",
+    "#5C1919", "#1B4332", "#172554", "#4A1D6B", "#42382A", "#334155"
   ];
 
   // Crisp Lucide-style 24x24 stroke icons (built with createElementNS for CSP safety).
