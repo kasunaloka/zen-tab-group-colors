@@ -8,6 +8,7 @@
   "use strict";
 
   const PREF = "extensions.zentabgroupcolors.map";
+  const CUSTOM_COLORS_PREF = "extensions.zentabgroupcolors.customColors";
   const MENU_ID = "ztgc-change-color";
   const PANEL_ID = "ztgc-picker-panel";
   const POPUP_ID = "zenFolderActions";
@@ -202,12 +203,87 @@
   };
   const writeMap = (map) => Services.prefs.setStringPref(PREF, JSON.stringify(map));
 
+  const validColor = (value) => /^#[0-9a-f]{6}$/i.test(value || "");
+
+  function normalizeHex(value) {
+    if (typeof value !== "string") return null;
+    let hex = value.trim();
+    if (!hex) return null;
+    if (!hex.startsWith("#")) hex = `#${hex}`;
+    if (/^#[0-9a-f]{3}$/i.test(hex)) {
+      hex = `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
+    }
+    return validColor(hex) ? hex.toUpperCase() : null;
+  }
+
+  function hexToRgb(hex) {
+    return {
+      r: parseInt(hex.slice(1, 3), 16),
+      g: parseInt(hex.slice(3, 5), 16),
+      b: parseInt(hex.slice(5, 7), 16)
+    };
+  }
+
+  function rgbToHsv(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d !== 0) {
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if (max === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    return { h, s: max === 0 ? 0 : d / max, v: max };
+  }
+
+  function hsvToHex(h, s, v) {
+    const hue = ((h % 360) + 360) % 360;
+    const sat = Math.min(1, Math.max(0, s));
+    const val = Math.min(1, Math.max(0, v));
+    const c = val * sat;
+    const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+    const m = val - c;
+    let r = 0, g = 0, b = 0;
+    if (hue < 60) { r = c; g = x; }
+    else if (hue < 120) { r = x; g = c; }
+    else if (hue < 180) { g = c; b = x; }
+    else if (hue < 240) { g = x; b = c; }
+    else if (hue < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    const toHex = (n) => Math.round((n + m) * 255).toString(16).padStart(2, "0");
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+  }
+
+  const PRESET_SET = new Set(PRESETS.map((c) => c.toUpperCase()));
+
+  const readCustomColors = () => {
+    try {
+      const parsed = JSON.parse(Services.prefs.getStringPref(CUSTOM_COLORS_PREF, "[]"));
+      if (!Array.isArray(parsed)) return [];
+      const seen = new Set(PRESET_SET);
+      const out = [];
+      for (const raw of parsed) {
+        const hex = normalizeHex(raw);
+        if (hex && !seen.has(hex)) {
+          seen.add(hex);
+          out.push(hex);
+        }
+      }
+      return out;
+    } catch (_) {
+      return [];
+    }
+  };
+  const writeCustomColors = (colors) => Services.prefs.setStringPref(CUSTOM_COLORS_PREF, JSON.stringify(colors));
+
   const folderId = (folder) => {
     if (!folder.id) folder.id = `ztgc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     return folder.id;
   };
-
-  const validColor = (value) => /^#[0-9a-f]{6}$/i.test(value || "");
 
   function normalizeEntry(raw) {
     if (typeof raw === "string") {
@@ -319,8 +395,14 @@
     return (labelEl?.textContent || folder?.label || "Tab Group").trim() || "Tab Group";
   }
 
-  let panel, activeFolder, colorInput, hexInput, preview, emojiInput;
+  let panel, activeFolder, palette, colorTriggerBtn, hexInput, preview, saveColorBtn, emojiInput;
+  let hsvBox, svPad, svThumb, hueBar, hueThumb;
   let livePill, livePillIcon, livePillText;
+  let selectedColor = PRESETS[0];
+  let pickerHue = 222;
+  let pickerSat = 0.69;
+  let pickerVal = 0.28;
+  let hsvOpen = false;
   let selectedIcon = null;
   let contextFolder = null;
   let contextTrigger = null;
@@ -336,7 +418,7 @@
 
   function updateLivePreview() {
     if (!livePill) return;
-    const color = validColor(colorInput.value) ? colorInput.value.toUpperCase() : PRESETS[0];
+    const color = validColor(selectedColor) ? selectedColor.toUpperCase() : PRESETS[0];
     livePill.style.background = color;
     livePill.style.color = getContrastColor(color);
     livePillText.textContent = getFolderLabel(activeFolder);
@@ -350,16 +432,92 @@
     }
   }
 
-  function setSelectedColor(color) {
-    if (!validColor(color)) return;
-    const upper = color.toUpperCase();
-    colorInput.value = upper;
-    hexInput.value = upper;
-    preview.style.background = upper;
+  function updateHsvUi() {
+    if (!svPad || !svThumb || !hueThumb) return;
+    const pureHue = hsvToHex(pickerHue, 1, 1);
+    svPad.style.backgroundColor = pureHue;
+    svThumb.style.left = `${pickerSat * 100}%`;
+    svThumb.style.top = `${(1 - pickerVal) * 100}%`;
+    svThumb.style.backgroundColor = selectedColor;
+    hueThumb.style.left = `${(pickerHue / 360) * 100}%`;
+    hueThumb.style.backgroundColor = pureHue;
+  }
+
+  function setHsvOpen(open) {
+    hsvOpen = Boolean(open);
+    if (hsvBox) hsvBox.hidden = !hsvOpen;
+    if (colorTriggerBtn) {
+      colorTriggerBtn.classList.toggle("open", hsvOpen);
+      colorTriggerBtn.setAttribute("aria-expanded", String(hsvOpen));
+    }
+  }
+
+  function syncSwatchSelection() {
+    if (!panel) return;
+    const upper = selectedColor.toUpperCase();
+    let inPalette = false;
     panel.querySelectorAll(".ztgc-swatch").forEach((swatch) => {
-      swatch.classList.toggle("selected", swatch.dataset.color.toLowerCase() === upper.toLowerCase());
+      const match = swatch.dataset.color.toUpperCase() === upper;
+      swatch.classList.toggle("selected", match);
+      if (match) inPalette = true;
     });
+    if (saveColorBtn) {
+      saveColorBtn.disabled = inPalette;
+      saveColorBtn.textContent = inPalette ? "Saved" : "+ Save";
+      saveColorBtn.title = inPalette ? "Color is already in palette" : "Save custom color to palette";
+    }
+  }
+
+  function renderPalette() {
+    if (!palette) return;
+    palette.replaceChildren();
+    const customColors = readCustomColors();
+
+    const appendSwatch = (color, isCustom) => {
+      const upper = color.toUpperCase();
+      const swatch = make("button", {
+        class: isCustom ? "ztgc-swatch custom" : "ztgc-swatch",
+        type: "button",
+        title: isCustom ? `${upper} (right-click to remove)` : upper
+      });
+      swatch.dataset.color = upper;
+      swatch.style.background = upper;
+      swatch.addEventListener("click", () => setSelectedColor(upper));
+      if (isCustom) {
+        swatch.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          const next = readCustomColors().filter((c) => c !== upper);
+          writeCustomColors(next);
+          renderPalette();
+        });
+      }
+      palette.append(swatch);
+    };
+
+    PRESETS.forEach((color) => appendSwatch(color, false));
+    customColors.forEach((color) => appendSwatch(color, true));
+    syncSwatchSelection();
+  }
+
+  function setSelectedColor(color, { syncHex = true, syncHsv = true } = {}) {
+    const upper = normalizeHex(color);
+    if (!upper) return false;
+    selectedColor = upper;
+
+    if (syncHsv) {
+      const { r, g, b } = hexToRgb(upper);
+      const hsv = rgbToHsv(r, g, b);
+      if (hsv.s > 0 && hsv.v > 0) pickerHue = hsv.h;
+      pickerSat = hsv.s;
+      pickerVal = hsv.v;
+    }
+
+    if (syncHex && hexInput) hexInput.value = upper;
+    if (preview) preview.style.background = upper;
+    syncSwatchSelection();
+    updateHsvUi();
     updateLivePreview();
+    return true;
   }
 
   function setSelectedIcon(iconValue, syncEmojiInput = true) {
@@ -377,7 +535,10 @@
 
   function commitSelection() {
     if (!activeFolder) return;
-    const color = colorInput.value.toUpperCase();
+    const parsedHex = normalizeHex(hexInput?.value);
+    if (parsedHex) setSelectedColor(parsedHex, { syncHex: true, syncHsv: true });
+    const color = selectedColor;
+    if (!validColor(color)) return;
     const map = readMap();
     const entry = { color, icon: selectedIcon };
     map[folderId(activeFolder)] = entry;
@@ -406,37 +567,124 @@
 
     // Colors Section
     const colorLabel = make("div", { class: "ztgc-section-label", text: "Color" });
-    const palette = make("div", { class: "ztgc-palette" });
-    PRESETS.forEach((color) => {
-      const swatch = make("button", { class: "ztgc-swatch", type: "button", title: color });
-      swatch.dataset.color = color;
-      swatch.style.background = color;
-      swatch.addEventListener("click", () => setSelectedColor(color));
-      palette.append(swatch);
-    });
+    palette = make("div", { class: "ztgc-palette" });
+    renderPalette();
 
     const customRow = make("div", { class: "ztgc-custom-row" });
-    colorInput = make("input", { type: "color", class: "ztgc-color-input", value: PRESETS[0], "aria-label": "Choose custom color" });
-    hexInput = make("input", { type: "text", class: "ztgc-hex-input", value: PRESETS[0], maxlength: "7", spellcheck: "false" });
-    preview = make("span", { class: "ztgc-preview" });
-    preview.style.background = PRESETS[0];
-
-    colorInput.addEventListener("input", () => setSelectedColor(colorInput.value));
-    hexInput.addEventListener("change", () => {
-      const value = hexInput.value.trim();
-      if (validColor(value)) setSelectedColor(value);
-      else hexInput.value = colorInput.value.toUpperCase();
+    colorTriggerBtn = make("button", {
+      type: "button",
+      class: "ztgc-color-trigger",
+      title: "Pick a custom color",
+      "aria-label": "Pick a custom color",
+      "aria-expanded": "false"
     });
+    preview = make("span", { class: "ztgc-preview" });
+    preview.style.background = selectedColor;
+    colorTriggerBtn.append(preview, make("span", { class: "ztgc-color-trigger-text", text: "Custom" }));
+    colorTriggerBtn.addEventListener("click", () => setHsvOpen(!hsvOpen));
+
+    hexInput = make("input", {
+      type: "text",
+      class: "ztgc-hex-input",
+      value: selectedColor,
+      maxlength: "9",
+      spellcheck: "false",
+      "aria-label": "Hex color code"
+    });
+    hexInput.addEventListener("input", () => {
+      const parsed = normalizeHex(hexInput.value);
+      if (parsed) setSelectedColor(parsed, { syncHex: false, syncHsv: true });
+    });
+    const syncHexField = () => {
+      const parsed = normalizeHex(hexInput.value);
+      if (parsed) setSelectedColor(parsed, { syncHex: true, syncHsv: true });
+      else hexInput.value = selectedColor;
+    };
+    hexInput.addEventListener("change", syncHexField);
+    hexInput.addEventListener("blur", syncHexField);
     hexInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
-        const value = hexInput.value.trim();
-        if (validColor(value)) setSelectedColor(value);
+        syncHexField();
         commitSelection();
       } else if (e.key === "Escape") {
         panel.hidePopup();
       }
     });
-    customRow.append(preview, colorInput, hexInput);
+
+    saveColorBtn = make("button", {
+      type: "button",
+      class: "ztgc-save-color-btn",
+      text: "+ Save",
+      title: "Save custom color to palette"
+    });
+    saveColorBtn.addEventListener("click", () => {
+      const parsed = normalizeHex(hexInput.value) || selectedColor;
+      if (!parsed) return;
+      setSelectedColor(parsed, { syncHex: true, syncHsv: true });
+      const custom = readCustomColors();
+      if (!PRESET_SET.has(parsed) && !custom.includes(parsed)) {
+        custom.push(parsed);
+        writeCustomColors(custom);
+        renderPalette();
+      }
+    });
+    customRow.append(colorTriggerBtn, hexInput, saveColorBtn);
+
+    // Inline HSV color picker (stays inside the XUL panel so focus never dismisses it)
+    hsvBox = make("div", { class: "ztgc-hsv-picker" });
+    hsvBox.hidden = true;
+
+    svPad = make("div", { class: "ztgc-sv-pad" });
+    svThumb = make("div", { class: "ztgc-sv-thumb" });
+    svPad.append(svThumb);
+
+    const updateFromSvEvent = (e) => {
+      const rect = svPad.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      pickerSat = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      pickerVal = Math.min(1, Math.max(0, 1 - (e.clientY - rect.top) / rect.height));
+      setSelectedColor(hsvToHex(pickerHue, pickerSat, pickerVal), { syncHex: true, syncHsv: false });
+    };
+    svPad.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      svPad.setPointerCapture(e.pointerId);
+      updateFromSvEvent(e);
+    });
+    svPad.addEventListener("pointermove", (e) => {
+      if (svPad.hasPointerCapture(e.pointerId)) updateFromSvEvent(e);
+    });
+    const releaseSv = (e) => {
+      if (svPad.hasPointerCapture(e.pointerId)) svPad.releasePointerCapture(e.pointerId);
+    };
+    svPad.addEventListener("pointerup", releaseSv);
+    svPad.addEventListener("pointercancel", releaseSv);
+
+    hueBar = make("div", { class: "ztgc-hue-bar" });
+    hueThumb = make("div", { class: "ztgc-hue-thumb" });
+    hueBar.append(hueThumb);
+
+    const updateFromHueEvent = (e) => {
+      const rect = hueBar.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      pickerHue = Math.min(359.99, ratio * 360);
+      setSelectedColor(hsvToHex(pickerHue, pickerSat, pickerVal), { syncHex: true, syncHsv: false });
+    };
+    hueBar.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      hueBar.setPointerCapture(e.pointerId);
+      updateFromHueEvent(e);
+    });
+    hueBar.addEventListener("pointermove", (e) => {
+      if (hueBar.hasPointerCapture(e.pointerId)) updateFromHueEvent(e);
+    });
+    const releaseHue = (e) => {
+      if (hueBar.hasPointerCapture(e.pointerId)) hueBar.releasePointerCapture(e.pointerId);
+    };
+    hueBar.addEventListener("pointerup", releaseHue);
+    hueBar.addEventListener("pointercancel", releaseHue);
+
+    hsvBox.append(svPad, hueBar);
 
     // Icons Section
     const divider = make("div", { class: "ztgc-divider" });
@@ -494,7 +742,7 @@
     cancelBtn.addEventListener("click", () => panel.hidePopup());
     actions.append(applyBtn, resetBtn, cancelBtn);
 
-    wrap.append(header, colorLabel, palette, customRow, divider, iconLabel, iconGrid, emojiRow, actions);
+    wrap.append(header, colorLabel, palette, customRow, hsvBox, divider, iconLabel, iconGrid, emojiRow, actions);
     panel.append(wrap);
     (document.getElementById("mainPopupSet") || document.documentElement).append(panel);
   }
@@ -503,6 +751,8 @@
     if (!folder) return;
     if (!panel) buildPicker();
     activeFolder = folder;
+    renderPalette();
+    setHsvOpen(false);
     const saved = normalizeEntry(readMap()[folderId(folder)]);
     setSelectedColor(saved.color || PRESETS[0]);
     setSelectedIcon(saved.icon || null);

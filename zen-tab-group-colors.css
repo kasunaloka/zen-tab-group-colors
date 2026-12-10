@@ -84,6 +84,11 @@
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 8px;
+  max-height: 164px;
+  overflow-y: auto;
+  padding: 4px;
+  margin: -4px;
+  scrollbar-width: thin;
 }
 
 .ztgc-swatch {
@@ -106,22 +111,50 @@
   box-shadow: 0 0 0 2px var(--ztgc-surface), 0 0 0 3.5px var(--ztgc-text);
 }
 
+.ztgc-swatch.custom {
+  position: relative;
+}
+
+.ztgc-swatch.custom::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--ztgc-text) 35%, transparent);
+  pointer-events: none;
+}
+
 .ztgc-custom-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   margin-top: 10px;
 }
 
-.ztgc-color-input {
-  width: 30px;
+.ztgc-color-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 30px;
-  padding: 0;
-  border: 0;
+  padding: 0 9px 0 6px;
+  border: 1px solid var(--ztgc-border);
   border-radius: 7px;
-  background: transparent;
+  background: var(--ztgc-surface-alt);
+  color: var(--ztgc-text);
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
   flex-shrink: 0;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.ztgc-color-trigger:hover,
+.ztgc-color-trigger.open {
+  border-color: var(--ztgc-accent);
+}
+
+.ztgc-color-trigger-text {
+  line-height: 1;
 }
 
 .ztgc-hex-input,
@@ -139,8 +172,32 @@
 }
 
 .ztgc-hex-input {
-  width: 88px;
+  flex: 1;
+  min-width: 0;
   font-family: ui-monospace, monospace;
+}
+
+.ztgc-save-color-btn {
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--ztgc-border);
+  border-radius: 7px;
+  background: var(--ztgc-surface-alt);
+  color: var(--ztgc-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.ztgc-save-color-btn:hover:not(:disabled) {
+  border-color: var(--ztgc-accent);
+}
+
+.ztgc-save-color-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .ztgc-emoji-input {
@@ -154,11 +211,99 @@
 }
 
 .ztgc-preview {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  border: 1px solid #0002;
+  border: 1px solid #0003;
   flex-shrink: 0;
+}
+
+.ztgc-hsv-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 8px;
+  border: 1px solid var(--ztgc-border);
+  border-radius: 10px;
+  background: var(--ztgc-surface-alt);
+}
+
+.ztgc-hsv-picker[hidden] {
+  display: none;
+}
+
+.ztgc-sv-pad {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  border-radius: 7px;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  box-shadow: inset 0 0 0 1px #00000028;
+}
+
+.ztgc-sv-pad::before,
+.ztgc-sv-pad::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ztgc-sv-pad::before {
+  background: linear-gradient(to right, #ffffff, transparent);
+}
+
+.ztgc-sv-pad::after {
+  background: linear-gradient(to top, #000000, transparent);
+}
+
+.ztgc-sv-thumb {
+  position: absolute;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 1px 4px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ztgc-hue-bar {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #ff0000 0%,
+    #ffff00 17%,
+    #00ff00 33%,
+    #00ffff 50%,
+    #0000ff 67%,
+    #ff00ff 83%,
+    #ff0000 100%
+  );
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  box-shadow: inset 0 0 0 1px #00000026;
+}
+
+.ztgc-hue-thumb {
+  position: absolute;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .ztgc-divider {
@@ -171,6 +316,10 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 5px;
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 2px;
+  scrollbar-width: thin;
 }
 
 .ztgc-icon-btn {
